@@ -1,15 +1,26 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
-# dependencies
+# ==========================================
+# DEPENDENCIES
+# ==========================================
 node_modules/
+/.pnp
+.pnp.js
 
-# Expo
+# ==========================================
+# EXPO & REACT NATIVE
+# ==========================================
 .expo/
+.expo-shared/
 dist/
 web-build/
 expo-env.d.ts
+.expo-*
+.react/
 
-# Native
+# ==========================================
+# NATIVE BUILD FILES
+# ==========================================
 .kotlin/
 *.orig.*
 *.jks
@@ -17,27 +28,176 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+*.crt
+*.csr
+*.pem
 
-# Metro
+# ==========================================
+# ANDROID
+# ==========================================
+/android/build
+/android/.gradle
+/android/.idea
+/android/*.iml
+/android/*.gradle
+/android/local.properties
+/android/captures
+/android/.externalNativeBuild
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.apk
+*.aab
+
+# ==========================================
+# IOS
+# ==========================================
+/ios/Pods
+/ios/Podfile.lock
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Flutter.podspec
+/ios/.symlinks/
+/ios/.packages
+/ios/.dart_tool/
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/ephemeral/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata
+*.xcworkspace
+*.xcworkspace/*
+!default.xcworkspace/contents.xcworkspacedata
+DerivedData
+build/
+*.moved-aside
+*.pyc
+*/.dart_tool/
+.packages
+.pub-cache/
+.pub/
+
+# ==========================================
+# METRO BUNDLER
+# ==========================================
 .metro-health-check*
 
-# debug
+# ==========================================
+# LOGS
+# ==========================================
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+lerna-debug.log*
+*.log
 
-# macOS
+# ==========================================
+# IDE & EDITOR
+# ==========================================
+.vscode/
+.idea/
+.vscode
+*.code-workspace
+.c9/
+*.sublime-workspace
+*.sublime-project
+*.sw[op]
+*~
+.emacs.swp
+.eslintcache
+.prettierignore
+
+# ==========================================
+# ENVIRONMENT VARIABLES
+# ==========================================
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+.env.staging
+
+# ==========================================
+# OS SPECIFIC
+# ==========================================
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ==========================================
+# TESTING & COVERAGE
+# ==========================================
+/coverage
+.nyc_output/
+/test-results
+*.lcov
+
+# ==========================================
+# BUILD OUTPUTS
+# ==========================================
+/dist
+/build
+/out
+.next/
+.cache/
+.parcel-cache
+dist/
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+*.tmp
+*.bak
+*.swp
+*~
+.temp
+.tmp
+
+# ==========================================
+# CERTIFICATES & KEYS
+# ==========================================
 *.pem
+*.crt
+*.key
+*.csr
+*.p8
+*.p12
+*.jks
+*.keystore
+privatekey.key
 
-# local env files
-.env*.local
+# ==========================================
+# BUNDLE ANALYSIS
+# ==========================================
+.bundle-analyzer-report.html
+stats.json
 
-# typescript
-*.tsbuildinfo
-
-example
-
-# generated native folders
+# ==========================================
+# GENERATED NATIVE FOLDERS
+# ==========================================
 /ios
 /android
+/windows
+
+# ==========================================
+# MISC
+# ==========================================
+example
+.local
+*.local
+.ruby-version
+.ruby-gemset
+.nvmrc
+.nvm

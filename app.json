@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Reactnative",
-    "slug": "Reactnative",
+    "slug": "iqpro",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -39,6 +39,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "b1e7e79e-3af0-4e37-aaca-6f2daeb059da"
+      }
+    },
+    "owner": "sandeep-vedams-team"
   }
 }

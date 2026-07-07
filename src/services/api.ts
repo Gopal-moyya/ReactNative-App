@@ -115,11 +115,11 @@ export async function submitLoanApplication(
 ): Promise<SubmitApplicationResponse> {
   await wait(2000);
   // TODO: Replace mock with real API call:
-  // const res = await fetch('https://api.fioloan.com/v1/applications', {
+  // const res = await fetch('https://api.iqpro.com/v1/applications', {
   //   method: 'POST', headers: { 'Content-Type': 'application/json' },
   //   body: JSON.stringify(_data),
   // });
-  const applicationId = `FIO${Date.now().toString().slice(-8)}`;
+  const applicationId = `IQPRO${Date.now().toString().slice(-8)}`;
   return {
     success: true,
     applicationId,

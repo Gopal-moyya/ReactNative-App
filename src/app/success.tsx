@@ -72,21 +72,6 @@ export default function SuccessScreen() {
             <Text style={{ color: TEXT_SUB, fontSize: 11 }}>Save this ID for future reference</Text>
           </GlassView>
 
-          {/* ── Summary card ── */}
-          <GlassView glassEffectStyle="regular" colorScheme="light"
-            style={[s.card, { backgroundColor: GLASS_BG, borderColor: GLASS_BD }]}>
-            <Text style={s.cardTitle}>📋 Application Summary</Text>
-            {rows.map((r, i) => (
-              <View key={i}
-                style={[s.summaryRow, i < rows.length - 1 && { borderBottomWidth: 1, borderBottomColor: 'rgba(0,0,0,0.07)' }]}>
-                <Text style={s.rowLabel}>{r.label}</Text>
-                <Text style={[s.rowValue, r.accent && { color: SUCCESS, fontWeight: '800' }, r.bold && { color: PRIMARY }]}>
-                  {r.value}
-                </Text>
-              </View>
-            ))}
-          </GlassView>
-
           {/* ── Next steps ── */}
           <GlassView glassEffectStyle="regular" colorScheme="light"
             style={[s.card, { backgroundColor: GLASS_BG, borderColor: GLASS_BD }]}>
@@ -113,7 +98,7 @@ export default function SuccessScreen() {
             <Text style={{ color: PRIMARY, fontWeight: '700', fontSize: 13, marginBottom: 6 }}>📞 Need Help?</Text>
             <Text style={{ color: TEXT_SUB, fontSize: 13, lineHeight: 18 }}>
               Contact us at{' '}
-              <Text style={{ color: PRIMARY, fontWeight: '600' }}>support@fioloan.com</Text>{' '}
+              <Text style={{ color: PRIMARY, fontWeight: '600' }}>support@iqpro.com</Text>{' '}
               or call{' '}
               <Text style={{ color: PRIMARY, fontWeight: '600' }}>1800-XXX-XXXX</Text>{' '}(toll-free)
             </Text>

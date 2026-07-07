@@ -18,22 +18,65 @@ import { useAuth } from '@/context/auth-context';
 import { Spacing } from '@/constants/theme';
 import { sendOtp, verifyOtp } from '@/services/api';
 
+// ── OTP Block Input Component ──────────────────────────────────────────────
+function OtpBlockInput({ value, onChangeText, error }: { value: string; onChangeText: (text: string) => void; error: boolean }) {
+  const inputRef = useRef<TextInput>(null);
+  const otpArray = value.padEnd(6, '').split('');
+
+  const handleChange = (text: string) => {
+    const sanitized = text.replace(/[^0-9]/g, '').slice(0, 6);
+    onChangeText(sanitized);
+  };
+
+  const focusInput = () => {
+    inputRef.current?.focus();
+  };
+
+  return (
+    <Pressable onPress={focusInput} style={s.otpContainer}>
+      {Array.from({ length: 6 }).map((_, index) => (
+        <View
+          key={index}
+          style={[
+            s.otpBlock,
+            { borderColor: error ? '#E74C3C' : PRIMARY },
+          ]}
+        >
+          <Text style={s.otpBlockText}>{otpArray[index] || ''}</Text>
+        </View>
+      ))}
+      <TextInput
+        ref={inputRef}
+        style={s.otpHiddenInput}
+        value={value}
+        onChangeText={handleChange}
+        keyboardType="number-pad"
+        maxLength={6}
+        autoFocus
+        selectionColor={PRIMARY}
+        returnKeyType="done"
+      />
+    </Pressable>
+  );
+}
+
 // ── 3-D Design tokens ──────────────────────────────────────────────────────
-const PRIMARY   = '#208AEF';
-const BG        = 'rgba(125,125,155,0.2)';
-const TEXT      = '#0A0E1A';
-const TEXT_SUB  = 'rgba(10,14,26,0.5)';
-const GLASS_BG  = Platform.OS === 'ios' ? 'transparent' : '#FFFFFF';
-const GLASS_BD  = 'rgba(0,0,0,0.08)';
-const INPUT_BG  = 'rgba(0,0,255,0.04)';
-const INPUT_BD  = 'rgba(0,0,0,0.12)';
+const PRIMARY   = '#1FBF9C';
+const PRIMARY_DARK = '#001D47';
+const BG        = '#FFFFFF';
+const TEXT      = '#001D47';
+const TEXT_SUB  = '#666666';
+const GLASS_BG  = '#FFFFFF';
+const GLASS_BD  = 'rgba(31,191,156,0.15)';
+const INPUT_BG  = '#E8F9F6';
+const INPUT_BD  = 'rgba(31,191,156,0.30)';
 const OTP_TIMEOUT = 30;
 type Step = 'mobile' | 'otp';
 
 // ── Glowing step dot ───────────────────────────────────────────────────────
 function StepDot({ num, active, done }: { num: number; active: boolean; done: boolean }) {
-  const bg   = done ? '#00A651' : active ? PRIMARY : 'rgba(0,0,0,0.08)';
-  const glow = done ? '#00A651' : active ? PRIMARY : 'transparent';
+  const bg   = done ? '#1FBF9C' : active ? '#1FBF9C' : 'rgba(31,191,156,0.1)';
+  const glow = done ? '#1FBF9C' : active ? '#1FBF9C' : 'transparent';
   return (
       <View style={[dot.circle, { backgroundColor: bg, shadowColor: glow,
         shadowOffset: { width: 0, height: 4 }, shadowOpacity: (active || done) ? 0.9 : 0, shadowRadius: 12, elevation: (active || done) ? 8 : 0 }]}>
@@ -44,8 +87,8 @@ function StepDot({ num, active, done }: { num: number; active: boolean; done: bo
   );
 }
 const dot = StyleSheet.create({
-  circle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  label:  { fontSize: 13, fontWeight: '700' },
+  circle: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  label:  { fontSize: 12, fontWeight: '700' },
 });
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -88,7 +131,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       const res = await verifyOtp(mobileInput, otp);
-      if (res.success) { setOtpVerified(); router.replace('/company' as never); }
+      if (res.success) { setOtpVerified(); router.replace('/verify-employment' as never); }
       else setError(res.message);
     } catch { setError('Verification failed. Please try again.'); }
     finally { setLoading(false); }
@@ -115,18 +158,10 @@ export default function LoginScreen() {
                 <View style={s.logoInner}>
                   <Text style={s.logoRupee}>₹</Text>
                 </View>
-                <Text style={s.appName}>FioLoan</Text>
-                <Text style={s.tagline}>Quick loans for salaried professionals</Text>
+                <Text style={s.appName}>IQPRO</Text>
+                <Text style={s.tagline}>Instant loans, instant approval</Text>
               </View>
 
-              {/* ── Step indicator ── */}
-              <View style={s.stepRow}>
-                <StepDot num={1} active={step === 'mobile'} done={step === 'otp'} />
-                <View style={[s.stepLine, { backgroundColor: step === 'otp' ? PRIMARY : GLASS_BD }]} />
-                <StepDot num={2} active={step === 'otp'}    done={false} />
-                <View style={[s.stepLine, { backgroundColor: GLASS_BD }]} />
-                <StepDot num={3} active={false}             done={false} />
-              </View>
 
               <View style={s.glassViewOuter}>
                 {/* ── Glass form card ── */}
@@ -138,7 +173,7 @@ export default function LoginScreen() {
                         <Text style={s.cardTitle}>Verify your mobile number</Text>
                         <Text style={s.cardSub}>We'll send a one-time password to verify your identity</Text>
 
-                        <View style={[s.phoneRow, { borderColor: error ? '#FF6B6B' : INPUT_BD }]}>
+                        <View style={[s.phoneRow, { borderColor: error ? '#E74C3C' : INPUT_BD }]}>
                           <View style={s.countryCode}>
                             <Text style={s.ccText}>🇮🇳  +91</Text>
                           </View>
@@ -163,18 +198,14 @@ export default function LoginScreen() {
                         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap'}}>
                           <Text style={s.cardSub}>Sent to +91 {mobileInput}</Text>
                           <Pressable onPress={() => { setStep('mobile'); setError(''); setOtp(''); }}>
-                            <Text style={[s.cardSub, { color: PRIMARY, fontWeight: '600' }]}>  Change</Text>
+                            <Text style={[s.cardSub, { color: PRIMARY, fontWeight: '600' }]}> Change</Text>
                           </Pressable>
                         </View>
 
-                        <TextInput
-                            style={[s.otpInput, { borderColor: error ? '#FF6B6B' : INPUT_BD }]}
-                            placeholder="• • • • • •"
-                            placeholderTextColor="rgba(0,0,0,0.35)"
-                            keyboardType="number-pad" maxLength={6}
-                            value={otp} selectionColor={PRIMARY}
-                            onChangeText={v => { setOtp(v.replace(/[^0-9]/g, '')); setError(''); }}
-                            textAlign="center" returnKeyType="done" onSubmitEditing={handleVerifyOtp} autoFocus
+                        <OtpBlockInput
+                            value={otp}
+                            onChangeText={v => { setOtp(v); setError(''); }}
+                            error={!!error}
                         />
                         {error ? <Text style={s.errorText}>{error}</Text> : null}
 
@@ -214,51 +245,54 @@ const s = StyleSheet.create({
   root:  { flex: 1, backgroundColor: BG },
   bgGrad: {
     ...StyleSheet.absoluteFill,
-    // @ts-ignore – RN 0.74+ experimental gradient
-    experimental_backgroundImage: 'linear-gradient(160deg, #FFFFFF 0%, #F0F5FF 60%, #EAF2FF 100%)',
+    backgroundColor: '#FFFFFF',
   },
-  blob1: { position: 'absolute', width: 360, height: 360, borderRadius: 180, backgroundColor: PRIMARY, opacity: 0.05, top: -100, right: -100 },
-  blob2: { position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: '#6B28FF', opacity: 0.04, bottom: 140, left: -90 },
+  blob1: { position: 'absolute', width: 360, height: 360, borderRadius: 180, backgroundColor: PRIMARY, opacity: 0.04, top: -100, right: -100 },
+  blob2: { position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: PRIMARY_DARK, opacity: 0.03, bottom: 140, left: -90 },
   safe:  { flex: 1 },
   flex:  { flex: 1 },
   scroll: { flexGrow: 1, paddingBottom: Spacing.five },
   // Hero
-  hero: { alignItems: 'center', paddingTop: 56, paddingBottom: 32, gap: Spacing.two },
-  logoOuterRing: { position: 'absolute', top: 44, width: 130, height: 130, borderRadius: 65, borderWidth: 1.5, borderColor: 'rgba(32,138,239,0.3)', shadowColor: PRIMARY, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.5, shadowRadius: 20, elevation: 0 },
+  hero: { alignItems: 'center', paddingTop: 32, paddingBottom: 20, gap: Spacing.one },
+  logoOuterRing: { position: 'absolute', top: 20, width: 100, height: 100, borderRadius: 50, borderWidth: 1.5, borderColor: 'rgba(31,191,156,0.3)', shadowColor: PRIMARY, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.5, shadowRadius: 16, elevation: 0 },
   logoInner: {
-    width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.25)',
-    shadowColor: PRIMARY, shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.8, shadowRadius: 24, elevation: 18,
+    width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.5, borderColor: 'rgba(31,191,156,0.25)',
+    shadowColor: PRIMARY, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.6, shadowRadius: 16, elevation: 12,
     // @ts-ignore
-    experimental_backgroundImage: 'linear-gradient(145deg, #3AADFF 0%, #1060CC 100%)',
+    experimental_backgroundImage: 'linear-gradient(145deg, #1FBF9C 0%, #158A73 100%)',
   },
-  logoRupee: { fontSize: 42, color: '#fff', fontWeight: '800' },
-  appName: { fontSize: 32, fontWeight: '800', color: TEXT, letterSpacing: -0.5 },
-  tagline: { fontSize: 13, color: TEXT_SUB, textAlign: 'center', paddingHorizontal: Spacing.five },
+  logoRupee: { fontSize: 32, color: '#fff', fontWeight: '800' },
+  appName: { fontSize: 26, fontWeight: '800', color: PRIMARY_DARK, letterSpacing: -0.3 },
+  tagline: { fontSize: 12, color: TEXT_SUB, textAlign: 'center', paddingHorizontal: Spacing.four },
   // Step row
-  stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 56, paddingVertical: 20 },
+  stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 16 },
   glassViewOuter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center'},
-  stepLine: { flex: 1, height: 1.5, borderRadius: 1, marginHorizontal: 8 },
+  stepLine: { flex: 1, height: 1.5, borderRadius: 1, marginHorizontal: 6, backgroundColor: 'rgba(31,191,156,0.2)' },
   // Glass card
-  card: {marginHorizontal: Spacing.three, marginTop: Spacing.two, borderRadius: 24, padding: Spacing.six, borderWidth: 1, gap: Spacing.three, overflow: 'hidden',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 12, elevation: 4},
-  cardTitle: { fontSize: 20, fontWeight: '700', color: TEXT },
-  cardSub: { fontSize: 14, color: TEXT_SUB, lineHeight: 20 },
-  phoneRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: INPUT_BG, borderWidth: 1.5, borderRadius: 10, overflow: 'visible'},
-  countryCode: { paddingHorizontal: Spacing.three, paddingVertical: 14, borderRightWidth: 1, borderRightColor: GLASS_BD },
-  ccText: { fontSize: 15, fontWeight: '600', color: TEXT },
-  phoneInput: { flex: 1, fontSize: 16, color: TEXT, paddingHorizontal: Spacing.three, paddingVertical: Platform.select({ ios: 14, android: 12 }) ?? 14 },
-  otpInput: { fontSize: 34, letterSpacing: 18, borderWidth: 1.5, borderRadius: 14, paddingVertical: Spacing.three, paddingHorizontal: Spacing.four, fontWeight: '700', color: TEXT, backgroundColor: INPUT_BG },
-  demoBadge: { backgroundColor: 'rgba(32,138,239,0.06)', padding: Spacing.two, borderRadius: 10, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(32,138,239,0.15)' },
-  errorText: { color: '#FF6B6B', fontSize: 13 },
+  card: {marginHorizontal: Spacing.two, marginTop: Spacing.one, borderRadius: 20, padding: Spacing.four, borderWidth: 1.5, gap: Spacing.three, overflow: 'hidden',
+    shadowColor: PRIMARY, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 16, elevation: 8},
+  cardTitle: { fontSize: 18, fontWeight: '700', color: PRIMARY_DARK },
+  cardSub: { fontSize: 13, color: TEXT_SUB, lineHeight: 19 },
+  phoneRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: INPUT_BG, borderWidth: 1.5, borderRadius: 12, borderColor: INPUT_BD, overflow: 'visible'},
+  countryCode: { paddingHorizontal: Spacing.three, paddingVertical: 12, borderRightWidth: 1.5, borderRightColor: INPUT_BD },
+  ccText: { fontSize: 14, fontWeight: '600', color: TEXT },
+  phoneInput: { flex: 1, fontSize: 16, color: TEXT, paddingHorizontal: Spacing.three, paddingVertical: Platform.select({ ios: 12, android: 10 }) ?? 12 },
+  // OTP Block Input
+  otpContainer: { flexDirection: 'row', justifyContent: 'center', gap: 10, alignItems: 'center', position: 'relative' },
+  otpBlock: { width: 50, height: 60, borderWidth: 2, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: INPUT_BG },
+  otpBlockText: { fontSize: 24, fontWeight: '700', color: TEXT },
+  otpHiddenInput: { position: 'absolute', opacity: 0, width: 1, height: 1 },
+  demoBadge: { backgroundColor: 'rgba(31,191,156,0.1)', padding: Spacing.two, borderRadius: 10, alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(31,191,156,0.25)' },
+  errorText: { color: '#E74C3C', fontSize: 12 },
   btn: {
-    paddingVertical: 16, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
-    shadowColor: PRIMARY, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.55, shadowRadius: 18, elevation: 12,
-    // @ts-ignore
-    experimental_backgroundImage: 'linear-gradient(135deg, #3AADFF 0%, #1060CC 100%)',
+    paddingVertical: 14, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: PRIMARY_DARK,
+    backgroundColor: PRIMARY_DARK,
+    shadowColor: PRIMARY_DARK, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6,
+    marginTop: Spacing.one,
   },
-  btnText: { color: '#000', fontSize: 16, fontWeight: '700' },
-  footer: { textAlign: 'center', fontSize: 11, color: 'rgba(0,0,0,0.3)', marginTop: Spacing.four, paddingHorizontal: Spacing.four, lineHeight: 16, width: '100%', maxWidth: 480 },
+  btnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  footer: { textAlign: 'center', fontSize: 11, color: TEXT_SUB, marginTop: Spacing.three, paddingHorizontal: Spacing.three, lineHeight: 15, width: '100%', maxWidth: 480 },
 });
 
